@@ -25,8 +25,11 @@ test('模块导出一致性', () => {
   assert.ok(UPDATE_COMMAND.includes('@latest'));
 });
 
-test('checkLatest：正常返回或静默 null（不抛错）', async () => {
-  const r = await checkLatest();
-  assert.ok(r === null || (typeof r.latest === 'string' && typeof r.updateAvailable === 'boolean'));
-  if (r) assert.strictEqual(r.updateAvailable, semverGt(r.latest, PKG.version));
-});
+// 网络依赖 case(2026-11-21 flake 修复): checkLatest 发真实请求, 并发跑时与其它
+// 测试的 uv 句柄竞争(libuv 断言崩) → 默认跳过, AGENTS_CHAT_TEST_NET=1 时才跑
+test('checkLatest：正常返回或静默 null（不抛错）', { skip: !process.env.AGENTS_CHAT_TEST_NET },
+  async () => {
+    const r = await checkLatest();
+    assert.ok(r === null || (typeof r.latest === 'string' && typeof r.updateAvailable === 'boolean'));
+    if (r) assert.strictEqual(r.updateAvailable, semverGt(r.latest, PKG.version));
+  });
