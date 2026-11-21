@@ -47,7 +47,7 @@ npm install -g opencode-ai
 npm install -g agents-chat-cli
 ```
 
-> 旧包名 `@iamsamyiok/agents-chat` 同步发布，两个包内容一致，命令都叫 `agents-chat`。
+> npm 包名为 `agents-chat-cli`（命令都叫 `agents-chat`）。
 
 ### 免安装单文件 exe
 

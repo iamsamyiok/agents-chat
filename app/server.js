@@ -571,11 +571,26 @@ const server = http.createServer(async (req, res) => {
     const body = await readBody(req);
     const pw = String(body.password || '');
     if (!auth.isAuthEnabled(process.env)) { json(res, 400, { success: false, error: '服务端未配置 AGENTS_CHAT_PASSWORD，无需登录' }); return; }
+    // 暴力破解限速（2026-11-21 审查加固）：按来源 IP 滑动窗口，60 秒内 8 次失败即锁 60 秒
+    const rip = (req.socket && req.socket.remoteAddress) || 'unknown';
+    const now = Date.now();
+    if (!global.__acLoginFails) global.__acLoginFails = new Map();
+    const rec = global.__acLoginFails.get(rip) || { n: 0, ts: 0, until: 0 };
+    if (rec.until > now) {
+      json(res, 429, { success: false, error: '尝试过于频繁，请 1 分钟后再试' });
+      return;
+    }
     if (pw && pw === String(process.env.AGENTS_CHAT_PASSWORD).trim()) {
+      global.__acLoginFails.delete(rip);   // 成功即清零
       const token = auth.expectedToken(process.env);
       res.setHeader('Set-Cookie', `ac_auth=${token}; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}; Path=/`);
       json(res, 200, { success: true });
     } else {
+      if (now - rec.ts > 60000) { rec.n = 0; }
+      rec.ts = now;
+      rec.n += 1;
+      if (rec.n >= 8) { rec.until = now + 60000; rec.n = 0; }
+      global.__acLoginFails.set(rip, rec);
       json(res, 401, { success: false, error: '密码错误' });
     }
     return;
@@ -643,7 +658,14 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && p.startsWith('/static/')) {
     const safe = path.normalize(p.slice('/static/'.length)).replace(/^(\.\.[/\\])+/, '');
-    serveStatic(res, path.join(PUBLIC_DIR, safe));
+    // 防穿越加固（2026-11-21 审查）：resolve 后校验仍落在 PUBLIC_DIR 内（防御纵深）
+    const full = path.resolve(PUBLIC_DIR, safe);
+    if (full !== path.resolve(PUBLIC_DIR) && !full.startsWith(path.resolve(PUBLIC_DIR) + path.sep)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+    serveStatic(res, full);
     return;
   }
 
