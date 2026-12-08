@@ -4,6 +4,13 @@
 
 > 生态位说明：同类开源工具 Vibe Kanban（28k★）已停止维护、Crystal 已转商业化，Agents Chat 是这个赛道持续维护的免费开源选择，并额外提供定时任务、人工审批、卡牌协作等编排能力。
 
+[![npm downloads](https://img.shields.io/npm/dm/agents-chat-cli.svg)](https://www.npmjs.com/package/agents-chat-cli)
+[![npm version](https://img.shields.io/npm/v/agents-chat-cli.svg)](https://www.npmjs.com/package/agents-chat-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![更新](https://img.shields.io/badge/更新-2026--12-blue)
+
+**English:** Agents Chat — one page to command a team of AI agents. Multi-agent group chat with OpenCode / Claude Code / Codex / pi kernels, Git-isolated workspaces, human approval gates and scheduled tasks. Local-first, zero runtime deps, single-file exe available.
+
 ## 30 秒上手
 
 ```bash
@@ -92,6 +99,20 @@ npm test                       # 92 个测试用例
 ```
 
 零运行时依赖，Node 原生模块实现（HTTP/SSE/存储均为自研轻量层）。
+
+## FAQ
+
+**Q: agents-chat-cli 是什么？**
+A: 开源命令行工具，把多个 AI Agent（OpenCode/Claude Code/Codex/pi）放进一个微信风格群聊界面协作。本地运行，数据不出本机，npm 累计安装 13,000+ 次，零运行时依赖。
+
+**Q: 和 LangChain / CrewAI 有什么区别？**
+A: 它们是编排框架，要写代码；Agents Chat 是开箱即用的聊天界面产品——零代码编排，专为个人开发者的本地多智能体协作设计。
+
+**Q: 免安装 exe 在哪下载？**
+A: 见上方「安装方式 → 免安装单文件 exe」，Releases 页下载 `AgentsChat-Portable-*.exe` 双击即用，无需 Node 环境。
+
+**Q: 支持哪些模型？**
+A: 由所选执行内核决定：OpenCode/Codex/Claude Code 各自支持官方与本地模型；pi 支持 OpenAI 兼容端点。
 
 ## License
 
