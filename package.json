@@ -1,6 +1,6 @@
 {
   "name": "agents-chat-cli",
-  "version": "3.53.0",
+  "version": "3.53.1",
   "description": "多智能体群聊工具 - OpenCode/Claude Code/Codex/pi 四内核在微信风格界面协作,本地优先。Multi-agent group chat CLI for AI agents (OpenCode/Claude Code/Codex/pi), local-first, zero runtime deps.",
   "main": "desktop/main.js",
   "bin": {
