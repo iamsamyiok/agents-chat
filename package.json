@@ -1,6 +1,6 @@
 {
   "name": "agents-chat-cli",
-  "version": "3.53.1",
+  "version": "3.53.2",
   "description": "Multi-agent group chat in one page: OpenCode / Claude Code / Codex / pi kernels plan, run and review together like a team. Zero required runtime deps, local-first. 多智能体群聊 CLI，零代码编排，本地运行。",
   "main": "desktop/main.js",
   "bin": {
