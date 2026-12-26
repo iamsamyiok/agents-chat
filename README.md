@@ -2,14 +2,22 @@
 
 一个页面指挥一支 AI 智能体团队：你说需求，管家拆解调度，多个智能体并行干活、互相验收。本地运行、数据不出本机，支持免安装单文件 exe。
 
-> 生态位说明：同类开源工具 Vibe Kanban（28k★）已停止维护、Crystal 已转商业化，Agents Chat 是这个赛道持续维护的免费开源选择，并额外提供定时任务、人工审批、卡牌协作等编排能力。
+> 生态位说明：同类开源工具 Vibe Kanban（28k★）已停止维护、Crystal 已转商业化，Agents Chat 是这个赛道持续维护的免费开源选择。
+
+| | Agents Chat | Vibe Kanban | Crystal | LangChain / CrewAI |
+|---|---|---|---|---|
+| 维护状态 | ✅ 持续维护 | ⛔ 已停止维护 | 💰 已转商业化 | ✅ 活跃（代码框架） |
+| 形态 | 开箱即用群聊界面，零代码编排 | 任务看板 | 商业产品 | 编排库，需写代码 |
+| 安装 | `npm i -g` 一行 / 免安装 exe | 需自行部署 | 注册付费 | 项目内引入依赖 |
+| 模型 | 任意内核任意模型（含免费本地模型） | — | — | 自行接入 |
+| 独有能力 | 定时任务 · 人工审批 · 卡牌协作 · Git 隔离 worktree | — | — | — |
 
 [![npm downloads](https://img.shields.io/npm/dm/agents-chat-cli.svg)](https://www.npmjs.com/package/agents-chat-cli)
 [![npm version](https://img.shields.io/npm/v/agents-chat-cli.svg)](https://www.npmjs.com/package/agents-chat-cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![更新](https://img.shields.io/badge/更新-2026--12-blue)
 
-**English:** Agents Chat — one page to command a team of AI agents. Multi-agent group chat with OpenCode / Claude Code / Codex / pi kernels, Git-isolated workspaces, human approval gates and scheduled tasks. Local-first, zero runtime deps, single-file exe available.
+**English:** Agents Chat — one page to command a team of AI agents. Multi-agent group chat with OpenCode / Claude Code / Codex / pi kernels, Git-isolated workspaces, human approval gates and scheduled tasks. Local-first, zero required runtime deps, single-file exe available. → [English README](README.en.md)
 
 ## 30 秒上手
 
@@ -27,6 +35,8 @@ agents-chat
 # 推荐内核（任选其一，装完重启 agents-chat 即真实执行）
 npm install -g opencode-ai
 ```
+
+![Agents Chat 演示：群聊编排、并行执行、自动验收](https://raw.githubusercontent.com/iamsamyiok/agents-chat/master/docs/demo.gif)
 
 ## 核心玩法
 
@@ -55,6 +65,8 @@ npm install -g agents-chat-cli
 ```
 
 > npm 包名为 `agents-chat-cli`（命令都叫 `agents-chat`）。
+>
+> 安装时会自动预装 AI 执行内核 opencode（最长 5 分钟；不需要就跳过：`AGENTS_CHAT_AUTO_INSTALL=0 npm install -g agents-chat-cli`）。飞书桥接的可选依赖默认一并安装；`npm i -g agents-chat-cli --omit=optional` 可得真零依赖安装（仅飞书桥接功能关闭，其余不受影响）。
 
 ### 免安装单文件 exe
 
@@ -98,7 +110,7 @@ AGENTS_CHAT_MOCK=1 npm start   # 演示模式开发，无需内核
 npm test                       # 92 个测试用例
 ```
 
-零运行时依赖，Node 原生模块实现（HTTP/SSE/存储均为自研轻量层）。
+零必需运行时依赖（HTTP/SSE/存储均为 Node 原生模块自研轻量层）；飞书桥接依赖为可选安装。
 
 ## FAQ
 
@@ -114,6 +126,12 @@ A: 见上方「安装方式 → 免安装单文件 exe」，Releases 页下载 `
 **Q: 支持哪些模型？**
 A: 由所选执行内核决定：OpenCode/Codex/Claude Code 各自支持官方与本地模型；pi 支持 OpenAI 兼容端点。
 
+**Q: 安装时为什么还装了别的东西？如何关闭？**
+A: postinstall 会预装 AI 执行内核 opencode（开箱即用；跳过：`AGENTS_CHAT_AUTO_INSTALL=0`）；飞书桥接的 SDK 属可选依赖（跳过：`--omit=optional`，代价仅是飞书桥接不可用）。两者都只影响安装体积，不影响核心功能。
+
+**Q: 历史版本更新了什么？**
+A: 见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## License
 
-MIT
+MIT（完整文本见 [LICENSE](LICENSE)）
