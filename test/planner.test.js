@@ -128,6 +128,10 @@ test('cleanPlan：mode 白名单 / continue 无链归 new / deps 清洗 / 数量
 });
 
 test('会话删除与最近会话', async () => {
+  // 时序隔离: 先清空会话目录——前序测试的异步落盘可能在同毫秒踩踏 updatedAt 排序(快机 CI 复现)
+  for (const f of fs.readdirSync(planner.PLANNER_DIR)) {
+    if (f.endsWith('.json')) { try { fs.unlinkSync(path.join(planner.PLANNER_DIR, f)); } catch { /* ignore */ } }
+  }
   const c = await planner.chat({ message: '找最新的', runAgentFn: mockRun('ok') });
   assert.strictEqual(planner.latestSession().sid, c.sid);
   assert.strictEqual(planner.deleteSession(c.sid), true);
