@@ -2,9 +2,11 @@
 // 飞书 IM 桥接：WS 长连接（官方 SDK，自动重连）收消息 → 复用本地群聊编排 → 结果回发飞书
 // 设计参考 openclaw extensions/feishu：内容去重键、reply→直发 fallback、HTTP 超时注入、
 // 卡片路由（代码块/表格→interactive 卡片，其余→post md 标签）、Typing 表情指示、外层重连守护
-const Lark = require('@larksuiteoapi/node-sdk');
 const crypto = require('crypto');
-const axios = require('axios');
+
+// 可选依赖惰性加载(v3.53.2): 仅飞书桥接需要; --omit=optional 安装时其余功能保持零依赖
+function loadLark() { try { return require('@larksuiteoapi/node-sdk'); } catch { return null; } }
+function loadAxios() { try { return require('axios'); } catch { return null; } }
 
 let state = null; // { cfg, hooks, client, ws, botOpenId, botName }
 const seenKeys = new Set(); // 去重键（文本=内容摘要，重连重投也能识别）
@@ -19,7 +21,8 @@ function log(...a) { console.log('[feishu]', ...a); }
 
 // ---------- HTTP 实例：注入默认超时（openclaw client.ts 模式） ----------
 function createHttpInstance(timeoutMs) {
-  return axios.create({ timeout: timeoutMs || HTTP_TIMEOUT_MS });
+  const axios = loadAxios();
+  return axios ? axios.create({ timeout: timeoutMs || HTTP_TIMEOUT_MS }) : null;
 }
 
 // ---------- 去重（openclaw dedupe-key 模式） ----------
@@ -415,6 +418,8 @@ function feishuBase() { return state && state.cfg.domain === 'lark' ? 'https://o
 
 async function probeBot() {
   try {
+    const axios = state && state.axiosMod;
+    if (!axios) return;
     const base = feishuBase();
     const tok = await axios.post(base + '/open-apis/auth/v3/tenant_access_token/internal',
       { app_id: state.cfg.appId, app_secret: state.cfg.appSecret }, { timeout: 15000 });
@@ -435,10 +440,16 @@ function start(cfg, hooks) {
   stop();
   if (!cfg || !cfg.enabled || !cfg.appId || !cfg.appSecret) return false;
   if (!Array.isArray(cfg.allowedChats)) cfg.allowedChats = [];
+  const Lark = loadLark();
+  if (!Lark) {
+    log('飞书桥接未启动：缺少可选依赖。安装: npm i -g agents-chat-cli --include=optional （或单独安装 @larksuiteoapi/node-sdk axios）');
+    return false;
+  }
   // 白名单允许为空启动：首条消息会回复该会话的 chatId，引导用户回填白名单（防止鸡生蛋问题）
   try {
     const domain = cfg.domain === 'lark' ? Lark.Domain.Lark : Lark.Domain.Feishu;
-    const client = new Lark.Client({ appId: cfg.appId, appSecret: cfg.appSecret, domain, httpInstance: createHttpInstance(HTTP_TIMEOUT_MS) });
+    const httpInstance = createHttpInstance(HTTP_TIMEOUT_MS);
+    const client = new Lark.Client({ appId: cfg.appId, appSecret: cfg.appSecret, domain, ...(httpInstance ? { httpInstance } : {}) });
     const dispatcher = new Lark.EventDispatcher({}).register({
       'im.message.receive_v1': async (data) => {
         try {
@@ -501,7 +512,7 @@ function start(cfg, hooks) {
       }
     });
     ws.start({ eventDispatcher: dispatcher });
-    state = { cfg, hooks, client, ws, botOpenId: '', botName: '' };
+    state = { cfg, hooks, client, ws, botOpenId: '', botName: '', axiosMod: loadAxios() };
     log('桥接已启动');
     return true;
   } catch (e) {
