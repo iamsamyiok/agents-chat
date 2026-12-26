@@ -1,0 +1,38 @@
+# 测试 CI：push/PR 时跑全套用例（发版门禁另行在 publish.yml 内联执行）
+name: Tests
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20, 22]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # CI 无 AI 内核：关闭 postinstall 的自动安装 opencode
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+        env:
+          AGENTS_CHAT_AUTO_INSTALL: '0'
+
+      - name: Run tests
+        run: npm test
+        env:
+          AGENTS_CHAT_AUTO_INSTALL: '0'

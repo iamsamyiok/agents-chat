@@ -1,0 +1,34 @@
+# npm 发布：推送 v* 标签触发。测试门禁通过后才 publish（与 desktop.yml 的 exe 构建并行，同 tag 双产物）
+name: Publish npm
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+        env:
+          AGENTS_CHAT_AUTO_INSTALL: '0'
+
+      # 门禁：测试不过不发布
+      - name: Run tests (gate)
+        run: npm test
+        env:
+          AGENTS_CHAT_AUTO_INSTALL: '0'
+
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
