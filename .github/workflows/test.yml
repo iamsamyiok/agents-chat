@@ -16,7 +16,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [18, 20, 22]
+        # 测试 runner 需要 Node 22.5+（--test glob 与 --test-force-exit）；运行时兼容性(engines >=18)不受影响
+        node-version: [22, 24]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
