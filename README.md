@@ -117,17 +117,3 @@ A: 由所选执行内核决定：OpenCode/Codex/Claude Code 各自支持官方�
 ## License
 
 MIT
-
----
-
-## 🧩 Ecosystem · iamsamyiok 开源家族
-
-| 项目 | 一句话 | 渠道 |
-|---|---|---|
-| [learning-harness](https://github.com/iamsamyiok/learning-harness) | 学习是提案而非事实的 Python Agent 运行框架（确定性验收+证据分级记忆） | [PyPI](https://pypi.org/project/learning-harness/) · GitHub |
-| [freehand-rs](https://github.com/iamsamyiok/freehand-rs) | Rust 极简 Agent Harness（FREEHAND.md 约定+路由池+MCP） | GitHub · crates.io |
-| [llm-resilience](https://www.npmjs.com/package/llm-resilience) | 零依赖 LLM 弹性层：分类/重试/熔断/AIMD/配额预算 | npm |
-| [llm-compactor](https://www.npmjs.com/package/llm-compactor) | 长上下文工具结果压缩器（工具密集 5.5x） | npm |
-| [skillhub](https://github.com/iamsamyiok/skillhub) | 精选 Agent 技能库 | GitHub |
-
-全部 MIT，本地优先，为免费 OpenAI 兼容模型设计。
